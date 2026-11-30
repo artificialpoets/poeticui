@@ -121,7 +121,9 @@ function iconClass(
 }
 
 function assertNever(value: never): never {
-  throw new Error(`Unhandled Tabs variant: ${String(value)}`);
+  throw new Error(
+    `[@artificialpoets/components/Tabs] Unhandled variant: ${String(value)}`,
+  );
 }
 
 /**
