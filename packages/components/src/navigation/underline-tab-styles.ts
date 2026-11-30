@@ -14,12 +14,13 @@ import type React from "react";
  * selected tab's 2px underline covers it without a negative margin. A
  * negative margin would be clipped by `overflow-x-auto`.
  */
-export const underlineListVariants = cva(
-  [
-    "flex items-end overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_0_var(--color-border)]",
-    // Forced colors drop box shadows: draw the rule as a border there.
-    "forced-colors:border-b forced-colors:border-[CanvasText]",
-  ],
+/** The 1px rule under the strip; forced colors drop box shadows, so a border there. */
+export const UNDERLINE_RULE_CLASS =
+  "shadow-[inset_0_-1px_0_0_var(--color-border)] forced-colors:border-b forced-colors:border-[CanvasText]";
+
+/** The scrolling row of tabs. */
+export const underlineScrollerVariants = cva(
+  "flex min-w-0 items-end overflow-x-auto overflow-y-hidden",
   {
     variants: {
       size: {
@@ -30,6 +31,10 @@ export const underlineListVariants = cva(
     defaultVariants: { size: "md" },
   },
 );
+
+export function underlineListClass(size: UnderlineTabSize) {
+  return `${UNDERLINE_RULE_CLASS} ${underlineScrollerVariants({ size })}`;
+}
 
 export const underlineTabVariants = cva(
   [

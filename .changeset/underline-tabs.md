@@ -8,4 +8,4 @@ Add underline tabs, the Figma `Tabs / Underline` component (AP-2222).
 - `TabItem` takes an `icon` (a component, e.g. a lucide icon) and a `badge`, and its `label` may now be any React node. `Tabs` takes an `aria-label` for the tablist.
 - New `TabNav`: the same look for links between pages. It is a `<nav>` landmark with `aria-current="page"` on the current link, not a tablist, so each link stays its own Tab stop. It takes `items` (`href`, `label`, `current`, `icon`, `badge`), `size` and a `trailing` slot for content at the right end.
 
-The strip scrolls sideways when the tabs do not fit. In forced colors the selected tab's underline takes the system `Highlight` colour.
+The tabs scroll sideways when they do not fit; `TabNav`'s `trailing` slot stays in view outside the scrolling row. In forced colors the selected tab's underline takes the system `Highlight` colour.

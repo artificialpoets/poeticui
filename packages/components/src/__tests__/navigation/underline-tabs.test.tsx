@@ -175,8 +175,27 @@ describe("TabNav", () => {
     expect(screen.getByRole("link", { name: "Payment !" })).toContainElement(
       screen.getByTestId("badge"),
     );
-    expect(screen.getByText("Your role: Owner")).toBeInTheDocument();
-    expect(screen.getByRole("navigation").className).toContain("gap-6");
+    const row = screen.getByRole("link", { name: "Invoices" }).parentElement!;
+    expect(row.className).toContain("gap-6");
+    expect(row.className).toContain("overflow-x-auto");
+    // The trailing slot sits outside the scrolling row, so it stays in view.
+    expect(row).not.toContainElement(screen.getByText("Your role: Owner"));
+    expect(screen.getByRole("navigation")).toContainElement(
+      screen.getByText("Your role: Owner"),
+    );
+  });
+
+  test("className can hide the strip (twMerge lets hidden beat flex)", () => {
+    render(
+      <TabNav
+        aria-label="Billing sections"
+        items={ITEMS}
+        className="hidden sm:flex"
+      />,
+    );
+    const nav = screen.getByRole("navigation", { hidden: true });
+    expect(nav.className.split(" ")).toContain("hidden");
+    expect(nav.className.split(" ")).not.toContain("flex");
   });
 
   test("merges a className onto the strip", () => {

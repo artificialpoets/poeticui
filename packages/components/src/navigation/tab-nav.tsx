@@ -4,8 +4,9 @@ import { Link } from "../core/link";
 import { cx } from "../lib";
 import {
   type TabIcon,
+  UNDERLINE_RULE_CLASS,
   underlineIconVariants,
-  underlineListVariants,
+  underlineScrollerVariants,
   underlineTabVariants,
   type UnderlineTabSize,
 } from "./underline-tab-styles";
@@ -44,7 +45,7 @@ export interface TabNavProps extends Omit<
  * navigation). For tabs that switch a panel on the same page, use
  * `<Tabs variant="underline">`, which keeps arrow-key navigation.
  *
- * The strip scrolls sideways when the links do not fit.
+ * The links scroll sideways when they do not fit; `trailing` stays in view.
  *
  * @example
  * <TabNav
@@ -63,30 +64,35 @@ export function TabNav({
   ...props
 }: TabNavProps) {
   return (
-    <nav {...props} className={cx(underlineListVariants({ size }), className)}>
-      {items.map((item) => {
-        const selected = Boolean(item.current);
-        const Icon = item.icon;
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={selected ? "page" : undefined}
-            className={underlineTabVariants({ size, selected })}
-          >
-            {Icon ? (
-              <Icon
-                aria-hidden
-                className={underlineIconVariants({ size, selected })}
-              />
-            ) : null}
-            {item.label}
-            {item.badge}
-          </Link>
-        );
-      })}
+    <nav
+      {...props}
+      className={cx("flex items-end", UNDERLINE_RULE_CLASS, className)}
+    >
+      <div className={cx(underlineScrollerVariants({ size }), "flex-1")}>
+        {items.map((item) => {
+          const selected = Boolean(item.current);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={selected ? "page" : undefined}
+              className={underlineTabVariants({ size, selected })}
+            >
+              {Icon ? (
+                <Icon
+                  aria-hidden
+                  className={underlineIconVariants({ size, selected })}
+                />
+              ) : null}
+              {item.label}
+              {item.badge}
+            </Link>
+          );
+        })}
+      </div>
       {trailing ? (
-        <div className="ml-auto shrink-0 self-center pl-4">{trailing}</div>
+        <div className="shrink-0 self-center pl-4">{trailing}</div>
       ) : null}
     </nav>
   );

@@ -6,7 +6,7 @@ import { handleTablistKeyDown } from "./tablist-keyboard";
 import {
   type TabIcon,
   underlineIconVariants,
-  underlineListVariants,
+  underlineListClass,
   underlineTabVariants,
   type UnderlineTabSize,
 } from "./underline-tab-styles";
@@ -67,7 +67,7 @@ function tablistClass(variant: TabsVariant, size: UnderlineTabSize) {
     case "pill":
       return TABLIST_CLASS;
     case "underline":
-      return underlineListVariants({ size });
+      return underlineListClass(size);
     default:
       return assertNever(variant);
   }
