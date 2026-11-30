@@ -319,6 +319,7 @@ describe("components use text-primary-text for brand-coloured text", () => {
       "data-display/stat.tsx", // iconVariant tints the stat icon
       "tables/data-table-filter-popover.tsx", // the active filter icon
       "tables/data-table-filter-chips.tsx", // the chip's remove (X) icon
+      "navigation/underline-tab-styles.ts", // the selected underline tab's icon
     ]);
     const root = join(__dirname, "..");
     const files: string[] = [];
