@@ -3,14 +3,27 @@
 import React, { useCallback, useMemo, useState } from "react";
 
 import { handleTablistKeyDown } from "./tablist-keyboard";
+import {
+  type TabIcon,
+  underlineIconVariants,
+  underlineListVariants,
+  underlineTabVariants,
+  type UnderlineTabSize,
+} from "./underline-tab-styles";
 import { cx } from "../lib";
 
 export type TabItem = {
   id: string;
-  label: string;
+  label: React.ReactNode;
   content: React.ReactNode;
   disabled?: boolean;
+  /** Icon component (e.g. a lucide icon), drawn before the label. */
+  icon?: TabIcon;
+  /** Drawn after the label — a count or a `Badge`. */
+  badge?: React.ReactNode;
 };
+
+export type TabsVariant = "pill" | "underline";
 
 export interface TabsProps {
   tabs: TabItem[];
@@ -20,6 +33,12 @@ export interface TabsProps {
   defaultTabId?: string;
   /** Called when the active tab changes — both controlled and uncontrolled modes. */
   onValueChange?: (tabId: string) => void;
+  /** `pill` (default): filled pills in a card. `underline`: the Figma `Tabs / Underline`. */
+  variant?: TabsVariant;
+  /** Underline only: `md` (default) is the Figma size, `sm` the compact strip. */
+  size?: UnderlineTabSize;
+  /** Names the tablist when no heading does. */
+  "aria-label"?: string;
   className?: string;
   tabsClassName?: string;
   panelClassName?: string;
@@ -41,6 +60,70 @@ const TAB_SELECTED_CLASS =
 const TAB_UNSELECTED_CLASS =
   "text-muted-foreground hover:bg-muted hover:text-foreground";
 
+const PILL_ICON_CLASS = "size-4 shrink-0";
+
+function tablistClass(variant: TabsVariant, size: UnderlineTabSize) {
+  switch (variant) {
+    case "pill":
+      return TABLIST_CLASS;
+    case "underline":
+      return underlineListVariants({ size });
+    default:
+      return assertNever(variant);
+  }
+}
+
+function tabClass(
+  variant: TabsVariant,
+  size: UnderlineTabSize,
+  selected: boolean,
+) {
+  switch (variant) {
+    case "pill":
+      return cx(
+        TAB_BASE_CLASS,
+        "inline-flex items-center gap-2",
+        selected ? TAB_SELECTED_CLASS : TAB_UNSELECTED_CLASS,
+      );
+    case "underline":
+      return underlineTabVariants({ size, selected });
+    default:
+      return assertNever(variant);
+  }
+}
+
+function disabledTabClass(variant: TabsVariant, size: UnderlineTabSize) {
+  switch (variant) {
+    case "pill":
+      return cx(
+        TAB_BASE_CLASS,
+        "inline-flex items-center gap-2 cursor-not-allowed opacity-50",
+      );
+    case "underline":
+      // No hover response: the tab cannot be chosen.
+      return cx(
+        underlineTabVariants({ size, selected: false }),
+        "cursor-not-allowed opacity-50 hover:border-transparent hover:text-muted-foreground",
+      );
+    default:
+      return assertNever(variant);
+  }
+}
+
+function iconClass(
+  variant: TabsVariant,
+  size: UnderlineTabSize,
+  selected: boolean,
+) {
+  return variant === "underline"
+    ? underlineIconVariants({ size, selected })
+    : PILL_ICON_CLASS;
+}
+
+function assertNever(value: never): never {
+  throw new Error(`Unhandled Tabs variant: ${String(value)}`);
+}
+
 /**
  * Tabs — accessible, router-agnostic tabs primitive.
  *
@@ -54,12 +137,19 @@ const TAB_UNSELECTED_CLASS =
  *
  * Keyboard: Tab reaches the selected tab; ArrowLeft/ArrowRight (wrapping),
  * Home and End move between enabled tabs, and selection follows focus.
+ *
+ * `variant="underline"` draws the Figma `Tabs / Underline` strip. Its tabs
+ * still switch a panel on this page; for underlined links between pages use
+ * `TabNav`.
  */
 export function Tabs({
   tabs,
   value,
   defaultTabId,
   onValueChange,
+  variant = "pill",
+  size = "md",
+  "aria-label": ariaLabel,
   className,
   tabsClassName,
   panelClassName,
@@ -97,11 +187,25 @@ export function Tabs({
       <div
         role="tablist"
         aria-orientation="horizontal"
-        className={cx(TABLIST_CLASS, tabsClassName)}
+        aria-label={ariaLabel}
+        className={cx(tablistClass(variant, size), tabsClassName)}
         onKeyDown={handleTablistKeyDown}
       >
         {tabs.map((tab) => {
           const selected = tab.id === activeId;
+          const Icon = tab.icon;
+          const inner = (
+            <>
+              {Icon ? (
+                <Icon
+                  aria-hidden
+                  className={iconClass(variant, size, selected)}
+                />
+              ) : null}
+              {tab.label}
+              {tab.badge}
+            </>
+          );
 
           if (tab.disabled) {
             return (
@@ -111,9 +215,9 @@ export function Tabs({
                 aria-selected={false}
                 aria-disabled="true"
                 id={`tab-${tab.id}`}
-                className={cx(TAB_BASE_CLASS, "cursor-not-allowed opacity-50")}
+                className={disabledTabClass(variant, size)}
               >
-                {tab.label}
+                {inner}
               </span>
             );
           }
@@ -129,12 +233,9 @@ export function Tabs({
               id={`tab-${tab.id}`}
               tabIndex={selected ? 0 : -1}
               onClick={() => handleChange(tab.id)}
-              className={cx(
-                TAB_BASE_CLASS,
-                selected ? TAB_SELECTED_CLASS : TAB_UNSELECTED_CLASS,
-              )}
+              className={tabClass(variant, size, selected)}
             >
-              {tab.label}
+              {inner}
             </button>
           );
         })}
